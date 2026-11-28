@@ -8,11 +8,19 @@ read_define() {
     awk -v name="$2" '$1 == "#define" && $2 == name { print $3 }' "$1"
 }
 
+PAYLOADS=0
+if [ "$1" = "-p" ] || [ "$1" = "--payloads" ]; then
+    PAYLOADS=1
+    shift
+fi
+
 DEVICE="$1"
 PLATFORM="$(read_define "include/devices/$DEVICE.h" PLATFORM)"
 
 usage() {
-    echo "Usage: $0 <device>"
+    echo "Usage: $0 [-p|--payloads] <device>"
+    echo ""
+    echo "  --payloads  build only build/<device>/payload.bin, no donor TEE"
     echo ""
     echo "Devices:"
     for header in include/devices/*.h; do
@@ -37,8 +45,9 @@ DONOR="tees/tee_$DEVICE.img"
 PAYLOAD="build/$DEVICE/payload.bin"
 OUTPUT="tee-payload-$DEVICE.img"
 
-if [ ! -f "$DONOR" ]; then
+if [ "$PAYLOADS" = "0" ] && [ ! -f "$DONOR" ]; then
     echo "error: no donor TEE for '$DEVICE', expected $DONOR"
+    echo "       (use --payloads to build only $PAYLOAD)"
     exit 1
 fi
 
@@ -54,5 +63,12 @@ fi
 
 make clean DEVICE="$DEVICE"
 make DEVICE="$DEVICE"
+
+if [ "$PAYLOADS" = "1" ]; then
+    # The donor TEE stays on the machine that holds it; the consumer
+    # combines this payload with that partition.
+    echo "Payload written to $PAYLOAD"
+    exit 0
+fi
 
 python3 create_tee_image.py "$DONOR" "$PAYLOAD" "$OUTPUT" -d "$DEVICE" "${PRELOADER_ARGS[@]}"
