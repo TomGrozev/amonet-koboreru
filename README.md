@@ -70,6 +70,23 @@ Then craft the TEE image:
 python3 create_tee_image.py tees/tee_checkers.img build/checkers/payload.bin tz.img -d checkers
 ```
 
+For Lidar (`lidar`) the donor is the unit's own `tee1` image and no Preloader
+is spliced (`mt8516` does not need one). Koboreru is built only on the
+owner's machine; the result is never published as a release, attached to one,
+or linked to a copy hosted elsewhere:
+
+```bash
+cp /path/to/tee1.img tees/tee_lidar.img
+./build.sh lidar     # writes tee-payload-lidar.img
+```
+
+A payload-only build produces `build/lidar/payload.bin` without the donor
+image, so the donor stays on the machine that holds it:
+
+```bash
+./build.sh -p lidar
+```
+
 ## Usage
 
 > [!NOTE]
