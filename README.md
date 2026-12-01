@@ -87,6 +87,12 @@ image, so the donor stays on the machine that holds it:
 ./build.sh -p lidar
 ```
 
+## Lidar exception
+
+Lidar does not follow the generic Usage steps below. Those steps describe MT8163 devices and require a Preloader downgrade, a donor TEE in `tee2`, and the original LK in `lk`. Lidar uses none of them: it boots from its own 2019 BOOT0 area 1, the payload state lives in the Kaeru `expdb` partition, and Koboreru runs from `tee1`.
+
+For Lidar, use only the reviewed `--build-lidar-chain` flow in the LibreEcho repository. Do not apply the flash steps in the next section to a Lidar unit.
+
 ## Usage
 
 > [!NOTE]
